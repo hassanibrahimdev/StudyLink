@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="StudyLink.Api/StudyLink.Api.csproj" />
+  <Project Path="StudyLink.Application/StudyLink.Application.csproj" />
+  <Project Path="StudyLink.Domain/StudyLink.Domain.csproj" />
+  <Project Path="StudyLink.Infrastructure/StudyLink.Infrastructure.csproj" />
+</Solution>
