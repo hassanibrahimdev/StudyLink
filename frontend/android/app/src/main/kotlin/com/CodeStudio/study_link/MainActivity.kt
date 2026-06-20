@@ -1,4 +1,4 @@
-package com.example.study_link
+package com.CodeStudio.study_link
 
 import io.flutter.embedding.android.FlutterActivity
 
