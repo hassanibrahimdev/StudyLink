@@ -1,0 +1,77 @@
+import 'package:study_link/core/network/api_client.dart';
+
+class RemoteAuthDataSource {
+  final ApiClient apiClient;
+
+  RemoteAuthDataSource({required this.apiClient});
+
+  Future<void> createAccount({
+    required String firstName,
+    required String lastName,
+    required String username,
+    required String email,
+    required String password,
+    required String confirmPassword,
+  }) async {
+    await apiClient.post(
+      "Auth/1/sign-up/local",
+      deduplicate: true,
+      data: {
+        "firstName": firstName,
+        "lastName": lastName,
+        "username": username,
+        "email": email,
+        "password": password,
+        "confirmPassword": confirmPassword,
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> login({
+    required String emailOrUsername,
+    required String password,
+  }) async {
+    return await apiClient.post(
+      "Auth/1/login/local",
+      deduplicate: true,
+      data: {"emailOrUsername": emailOrUsername, "password": password},
+    );
+  }
+
+  Future<void> resendCode({required String email}) async {
+    await apiClient.post(
+      "Auth/1/send-verify-code",
+      deduplicate: true,
+      data: {"email": email},
+    );
+  }
+
+  Future<Map<String, dynamic>> verifyCode({
+    required String email,
+    required String code,
+  }) async {
+    return await apiClient.post(
+      "Auth/1/verify-code",
+      deduplicate: true,
+      data: {"email": email, "code": code},
+    );
+  }
+
+  Future<void> resetPassword({
+    required String email,
+    required String password,
+    required String confirmPassword,
+    required String code,
+  }) async {
+    await apiClient.patch(
+      "Auth/1/reset-password",
+      deduplicate: true,
+      data: {
+        "email": email,
+        "password": password,
+        "confirmPassword": confirmPassword,
+        "code": code,
+      },
+    );
+  }
+}

@@ -1,10 +1,15 @@
-using StudyLink.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using StudyLink.Api.Middleware;
 using StudyLink.Application.Interfaces.Services;
 using StudyLink.Application.Services;
 using StudyLink.Domain.Interfaces.Repositories.AuthRepository;
+using StudyLink.Domain.Interfaces.Services;
+using StudyLink.Infrastructure.Persistence;
 using StudyLink.Infrastructure.Repositories;
-using StudyLink.Api.Middleware;
+using StudyLink.Infrastructure.Services;
+using StudyLink.Infrastructure.Settings;
+using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -15,14 +20,59 @@ builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FlutterWeb", policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://localhost:57197"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 
 builder.Services.AddDbContext<StudyLinkDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"), opt =>
     opt.EnableRetryOnFailure()));
 
+builder.Services.AddAuthentication("Bearer")
+    .AddJwtBearer("Bearer", options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
 
-builder.Services.AddScoped<IAuthService,AuthService>();
-builder.Services.AddScoped<IUserRepository,UserRepository>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor |
+        Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+});
+
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IVerifyEmailRepository, VerifyEmailRepository>();
+builder.Services.AddScoped<IUserSessionRepository, UserSessionRepository>();
+
+
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+
 
 var app = builder.Build();
 
@@ -36,9 +86,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
     app.MapOpenApi();
 }
+app.UseForwardedHeaders();
 
 
 app.UseHttpsRedirection();
+
+app.UseCors("FlutterWeb");
 
 app.UseAuthorization();
 

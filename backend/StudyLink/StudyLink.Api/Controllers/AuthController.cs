@@ -1,10 +1,14 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Asn1.Ocsp;
 using StudyLink.Api.Requests.AuthRequests;
 using StudyLink.Api.Responses.AuthResponses;
-using StudyLink.Application.DTOs;
+using StudyLink.Application.DTOs.AuthDTOs;
 using StudyLink.Application.Exceptions;
 using StudyLink.Application.Interfaces.Services;
+using StudyLink.Domain.Entities;
+using StudyLink.Domain.Interfaces.Services;
+using System.Security.Cryptography;
 
 namespace StudyLink.Api.Controllers
 {
@@ -13,9 +17,15 @@ namespace StudyLink.Api.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
-        public AuthController(IAuthService authService)
+        private readonly IEmailService _emailService;
+        private readonly ITokenService _tokenService;
+        private IHttpContextAccessor _httpContextAccessor;
+        public AuthController(IAuthService authService, IEmailService emailService, ITokenService tokenService, IHttpContextAccessor accessor)
         {
             _authService = authService;
+            _emailService = emailService;
+            _tokenService = tokenService;
+            _httpContextAccessor = accessor;
         }
 
         [HttpPost("{v}/sign-up/local")]
@@ -32,37 +42,130 @@ namespace StudyLink.Api.Controllers
                     Password = request.Password,
                     Username = request.Username
                 };
-                await _authService.CreateUserAccount(dto);
+
+                User user = await _authService.CreateUserAccount(dto);
+                await SendCodeAsync(user.Email);
                 return Ok();
             }
             else
             {
-                throw new InvalidApiVersionException("Invalid api Version");
+                throw new InvalidApiVersionException();
             }
-           
+
         }
-        [HttpGet("{v}/check-username/{username}")]
-        public async Task<IActionResult> CheckUsername([FromRoute] int v, [FromRoute] string username)
+
+        [HttpPost("{v}/login/local")]
+        public async Task<IActionResult> Login([FromRoute] int v, [FromBody] LocalLoginRequest request)
         {
-            if (v == 1)
+            User? user = await _authService.LocalLogin(request.EmailOrUsername, request.Password);
+            if (user.EmailConfirmed == false)
             {
-                bool isUsed = await _authService.CheckUsername(username);
-                return Ok(new UsernameAvailabilityResponse
-                {
-                    IsUsed = isUsed,
-                });
+                await SendCodeAsync(user.Email);
+                return Ok(new { code = "EMAIL_NOT_VERIFIED", email = user.Email });
             }
-            else
+            UserResponse userResponse = new UserResponse
             {
-                throw new InvalidApiVersionException("Invalid api version");
-            }
-           
+
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                Role = user.Role,
+                Status = user.Status,
+                ProfileImageUrl = user.ProfileImageUrl,
+                CreatedAt = user.CreatedAt,
+                Username = user.Username,
+                Bio = user.Bio,
+                LastLoginAt = user.LastLoginAt,
+            };
+            string accessToken = _tokenService.GenerateAccessToken(user);
+            string refreshToken = _tokenService.GenerateRefreshToken();
+            string? ipAddress = _httpContextAccessor.HttpContext?
+                .Connection
+                .RemoteIpAddress?
+                .ToString();
+            string? deviceInfo = _httpContextAccessor.HttpContext?
+                .Request
+                .Headers["User-Agent"]
+                .ToString();
+
+            await _authService.SaveRefreshToken(user.Id, refreshToken, deviceInfo, ipAddress);
+
+            AuthResponse authResponse = new AuthResponse { User = userResponse, AccessToken = accessToken, RefreshToken = refreshToken };
+            return Ok(authResponse);
         }
-        [HttpPost("{v}/send-code/")]
-        public async Task<IActionResult> SendCode([FromRoute] int v, [FromBody] string email)
+
+        [HttpPost("{v}/send-verify-code")]
+        public async Task<IActionResult> SendVerifyCode([FromRoute] string v, [FromBody] SendVerifyCodeRequest request)
         {
+            if (v != "1")
+            {
+                throw new InvalidApiVersionException();
+            }
+            await SendCodeAsync(request.Email);
+            return Ok("Verify Code send successfully");
+        }
+
+        [HttpPost("{v}/verify-code")]
+        public async Task<IActionResult> VerifyCode([FromRoute] string v, [FromBody] VerifyCodeRequest request)
+        {
+            if (v != "1")
+            {
+                throw new InvalidApiVersionException();
+            }
+
+            User user = await _authService.HandleVerifyCode(request.Email, request.Code);
+            UserResponse userResponse = new UserResponse
+            {
+
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                Role = user.Role,
+                Status = user.Status,
+                ProfileImageUrl = user.ProfileImageUrl,
+                CreatedAt = user.CreatedAt,
+                Username = user.Username,
+                Bio = user.Bio,
+                LastLoginAt = user.LastLoginAt,
+            };
+            string accessToken = _tokenService.GenerateAccessToken(user);
+            string refreshToken = _tokenService.GenerateRefreshToken();
+            string? ipAddress = _httpContextAccessor.HttpContext?
+                .Connection
+                .RemoteIpAddress?
+                .ToString();
+            string? deviceInfo = _httpContextAccessor.HttpContext?
+                .Request
+                .Headers["User-Agent"]
+                .ToString();
+
+            await _authService.SaveRefreshToken(user.Id, refreshToken, deviceInfo, ipAddress);
+
+            AuthResponse authResponse = new AuthResponse { User = userResponse, AccessToken = accessToken, RefreshToken = refreshToken };
+            return Ok(authResponse);
+
+        }
+
+        [HttpPatch("{v}/reset-password")]
+        public async Task<IActionResult> ResetPassword(string v, [FromBody] ResetPasswordRequest request)
+        {
+            await _authService.HandleResetPassword(request.Email, request.Password, request.Code);
             return Ok();
         }
 
+        private async Task SendCodeAsync(string email)
+        {
+            string code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+            await _authService.CreateVerifyCode(code, email);
+            await _emailService.SendEmailAsync(email, "Verify Code",
+                $"""
+                        <h2>Email Verification</h2><p>
+                        This verification code will expire after 2 minutes.
+                        Please do not share it with anyone.</p>
+                        <h1>{code}</h1>
+                    """);
+        }
     }
 }

@@ -169,7 +169,7 @@ namespace StudyLink.Infrastructure.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("VerifyEmail");
+                    b.ToTable("VerifyEmails");
                 });
 
             modelBuilder.Entity("StudyLink.Domain.Entities.UserSession", b =>

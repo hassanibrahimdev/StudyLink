@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace StudyLink.Application.Exceptions
 {
-    public class DuplicateEmailException : Exception
+    public class DuplicateEmailException : AppException
     {
-        public DuplicateEmailException(string message) : base(message) { }
+        public DuplicateEmailException() : base("EMAIL_ALREADY_EXISTS", "Email already exists") { }
     }
 }

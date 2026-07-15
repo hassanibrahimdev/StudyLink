@@ -1,0 +1,35 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study_link/features/auth/presentation/cubit/sign_up_cubit.dart';
+import 'package:study_link/features/auth/presentation/cubit/sign_up_state.dart';
+import 'package:study_link/features/auth/presentation/screens/mobile/mobile_sign_up_page.dart';
+import 'package:study_link/features/auth/presentation/screens/pages/verify_code_page.dart';
+import 'package:study_link/features/auth/presentation/screens/web/web_sign_up_page.dart';
+
+import '../../../../../core/injection_container.dart';
+import '../../cubit/verify_code_cubit.dart';
+
+class SignUpPage extends StatelessWidget {
+  const SignUpPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<SignUpCubit, SignUpState>(
+      listener: (BuildContext context, SignUpState state) {
+        if (state is SignUpSuccessViaEmail) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => BlocProvider(
+                create: (context) => sl<VerifyCodeCubit>(),
+                child: VerifyCodePage(),
+              ),
+            ),
+          );
+        }
+      },
+      child: (kIsWeb) ? WebSignUpPage() : MobileSignUpPage(),
+    );
+  }
+}
