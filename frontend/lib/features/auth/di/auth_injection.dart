@@ -35,7 +35,7 @@ Future<void> authInjection() async {
   final googleAuthServiceImpl = (kIsWeb)
       ? GoogleAuthServiceWebImpl()
       : GoogleAuthServiceMobileImpl();
-  googleAuthServiceImpl.initialize();
+  await googleAuthServiceImpl.initialize();
   sl.registerLazySingleton<GoogleAuthService>(() => googleAuthServiceImpl);
 
   sl.registerLazySingleton<CreateAccountUseCase>(

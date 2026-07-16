@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_sign_in_web/google_sign_in_web.dart';
+// ignore: depend_on_referenced_packages
+import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
+import 'package:google_sign_in_web/google_sign_in_web.dart' as web;
 
 class RegistrationServices extends StatelessWidget {
   const RegistrationServices({super.key, required this.googleSignIn});
@@ -21,14 +23,15 @@ class RegistrationServices extends StatelessWidget {
         ),
         const SizedBox(height: 40.0),
         (kIsWeb)
-            ? GoogleSignInPlugin().renderButton(
-                configuration: GSIButtonConfiguration(
-                  theme: GSIButtonTheme.filledBlue,
-                  size: GSIButtonSize.large,
-                  shape: GSIButtonShape.rectangular,
-                  text: GSIButtonText.signin,
-                ),
-              )
+            ? (GoogleSignInPlatform.instance as web.GoogleSignInPlugin)
+                  .renderButton(
+                    configuration: web.GSIButtonConfiguration(
+                      theme: web.GSIButtonTheme.filledBlue,
+                      size: web.GSIButtonSize.large,
+                      shape: web.GSIButtonShape.rectangular,
+                      type: .icon,
+                    ),
+                  )
             : SizedBox(
                 width: double.infinity,
                 height: 50,
