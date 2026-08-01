@@ -26,7 +26,7 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-                "http://localhost:57197"
+                "http://localhost:5000"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
@@ -62,6 +62,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
         Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
 });
 
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IVerifyEmailRepository, VerifyEmailRepository>();
@@ -69,9 +70,13 @@ builder.Services.AddScoped<IUserSessionRepository, UserSessionRepository>();
 
 
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+builder.Services.AddHttpClient<IAuthService, AuthService>();
+
 
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IGoogleService, GoogleService>();
+builder.Services.AddScoped<IGithubService, GithubService>();
 
 
 var app = builder.Build();

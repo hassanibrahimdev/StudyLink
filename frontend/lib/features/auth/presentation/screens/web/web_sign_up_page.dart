@@ -6,20 +6,13 @@ import 'package:study_link/features/auth/presentation/screens/components/sign_up
 
 import '../../../../../core/components.dart';
 
-class WebSignUpPage extends StatefulWidget {
+class WebSignUpPage extends StatelessWidget {
   const WebSignUpPage({super.key});
 
   @override
-  State<WebSignUpPage> createState() => _WebSignUpPageState();
-}
-
-class _WebSignUpPageState extends State<WebSignUpPage> {
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme
-          .of(context)
-          .scaffoldBackgroundColor,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -35,10 +28,7 @@ class _WebSignUpPageState extends State<WebSignUpPage> {
                   ),
                   width: 700,
                   decoration: BoxDecoration(
-                    color: Theme
-                        .of(context)
-                        .colorScheme
-                        .surface,
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: Column(
@@ -46,25 +36,25 @@ class _WebSignUpPageState extends State<WebSignUpPage> {
                     children: [
                       Text(
                         "Create Your Account",
-                        style: Theme
-                            .of(context)
-                            .textTheme
-                            .titleLarge!,
+                        style: Theme.of(context).textTheme.titleLarge!,
                       ),
                       const SizedBox(height: 10.0),
                       Text(
                         "Join thousands of students and start learning together today.",
-                        style: Theme
-                            .of(context)
-                            .textTheme
-                            .bodyMedium!,
+                        style: Theme.of(context).textTheme.bodyMedium!,
                       ),
                       const SizedBox(height: 20.0),
                       const SignUpForm(),
-                      const SizedBox(height: 10.0,),
+                      const SizedBox(height: 10.0),
                       const SignUpHaveAccount(),
                       RegistrationServices(
-                        googleSignIn: context.read<SignUpCubit>().googleSignIn,),
+                        googleSignIn: context
+                            .read<SignUpCubit>()
+                            .googleSignInWeb,
+                        githubSignIn: context
+                            .read<SignUpCubit>()
+                            .githubSignIn,
+                      ),
                     ],
                   ),
                 ),

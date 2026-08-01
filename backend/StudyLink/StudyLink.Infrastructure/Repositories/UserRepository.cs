@@ -64,6 +64,40 @@ namespace StudyLink.Infrastructure.Repositories
             await _context.SaveChangesAsync();
             return user;
         }
+        public async Task<User> SaveAsync(SignUpUsingGoogleDTO dto)
+        {
+            User user = new User
+            {
+                FirstName = dto.FirstName,
+                LastName = dto.LastName,
+                Username = dto.Username,
+                Email = dto.Email,
+                Provider = AuthProvider.Google,
+                ProviderId = dto.ProviderId,
+                EmailConfirmed = dto.EmailVerified,
+                LastLoginAt = DateTime.UtcNow,
+            };
+            await _context.Users.AddAsync(user);
+            await _context.SaveChangesAsync();
+            return user;
+        }
+        public async Task<User> SaveAsync(SignUpUsingGithubDTO dto)
+        {
+            User user = new User
+            {
+                FirstName = dto.FirstName,
+                LastName = dto.LastName,
+                Username = dto.Username,
+                Email = dto.Email,
+                Provider = AuthProvider.Github,
+                ProviderId = dto.ProviderId,
+                EmailConfirmed = dto.EmailVerified,
+                LastLoginAt = DateTime.UtcNow,
+            };
+            await _context.Users.AddAsync(user);
+            await _context.SaveChangesAsync();
+            return user;
+        }
 
         public async Task UpdateAsync(User user)
         {

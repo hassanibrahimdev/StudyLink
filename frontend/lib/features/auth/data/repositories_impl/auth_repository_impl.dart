@@ -52,6 +52,23 @@ class AuthRepositoryImpl extends AuthRepository {
   }
 
   @override
+  Future<void> googleLogin({String? code, String? idToken}) async {
+    Map<String, dynamic> response = await remoteAuthDataSource.googleLogin(
+      code: code,
+      idToken: idToken,
+    );
+    await _storeUserCredentials(response);
+  }
+
+  @override
+  Future<void> githubLogin({required String code}) async {
+    Map<String, dynamic> response = await remoteAuthDataSource.githubLogin(
+      code: code,
+    );
+    await _storeUserCredentials(response);
+  }
+
+  @override
   Future<void> resendCode() async {
     String? email = await localAuthDataSource.getString(key: "email");
     if (email == null) {

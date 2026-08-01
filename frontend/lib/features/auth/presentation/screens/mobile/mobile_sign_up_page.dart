@@ -48,7 +48,10 @@ class _MobileSignUpPageState extends State<MobileSignUpPage> {
                           RegistrationServices(
                             googleSignIn: context
                                 .read<SignUpCubit>()
-                                .googleSignIn,
+                                .googleSignInMobile,
+                            githubSignIn: context
+                                .read<SignUpCubit>()
+                                .githubSignIn,
                           ),
                           const SizedBox(height: 20.0),
                         ],

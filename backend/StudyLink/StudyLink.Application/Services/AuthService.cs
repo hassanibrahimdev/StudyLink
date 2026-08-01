@@ -1,4 +1,8 @@
 ﻿using BCrypt.Net;
+using Google.Apis.Auth;
+using Google.Apis.Auth.OAuth2.Responses;
+using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
 using StudyLink.Application.DTOs.AuthDTOs;
 using StudyLink.Application.Exceptions;
 using StudyLink.Application.Exceptions.VerifyCode;
@@ -6,6 +10,8 @@ using StudyLink.Application.Interfaces.Services;
 using StudyLink.Domain.Entities;
 using StudyLink.Domain.Enums;
 using StudyLink.Domain.Interfaces.Repositories.AuthRepository;
+using System.Net.Http.Headers;
+using System.Text.Json;
 
 namespace StudyLink.Application.Services
 {
@@ -14,11 +20,19 @@ namespace StudyLink.Application.Services
         private readonly IUserRepository _userRepository;
         private readonly IVerifyEmailRepository _verifyEmailRepository;
         private readonly IUserSessionRepository _userSessionRepository;
-        public AuthService(IUserRepository userRepository, IVerifyEmailRepository verifyEmailRepository, IUserSessionRepository userSessionRepository)
+        private readonly IConfiguration _configuration;
+        private readonly HttpClient _httpClient;
+        private readonly IGoogleService _googleService;
+        private readonly IGithubService _githubService;
+        public AuthService(IUserRepository userRepository, IVerifyEmailRepository verifyEmailRepository, IUserSessionRepository userSessionRepository, IConfiguration configuration, HttpClient httpClient, IGoogleService googleService, IGithubService githubService)
         {
             _userRepository = userRepository;
             _verifyEmailRepository = verifyEmailRepository;
             _userSessionRepository = userSessionRepository;
+            _configuration = configuration;
+            _httpClient = httpClient;
+            _googleService = googleService;
+            _githubService = githubService;
         }
         public async Task<User> CreateUserAccount(SignUpUsingPasswordDTO dto)
         {
@@ -52,7 +66,7 @@ namespace StudyLink.Application.Services
                 {
                     throw new InvalidCredentialsException();
                 }
-                
+
             }
             else
             {
@@ -78,6 +92,123 @@ namespace StudyLink.Application.Services
             }
             user.LastLoginAt = DateTime.UtcNow;
             await _userRepository.UpdateAsync(user);
+            return user;
+        }
+
+        public async Task<User> GoogleLogin(string? code, string? idToken)
+        {
+            string iToken = idToken;
+            TokenResponse tokenResponse;
+            if (code != null)
+            {
+                tokenResponse = await _googleService.ExchangeCode(code);
+                iToken = tokenResponse.IdToken;
+
+            }
+            var payload = await _googleService.ValidateGoogleToken(iToken);
+
+            string googleId = payload.Subject;
+            string email = payload.Email;
+            string firstName = payload.GivenName;
+            string lastName = payload.FamilyName;
+            bool emailVerified = payload.EmailVerified;
+            if (!emailVerified)
+            {
+                throw new EmailNotVerifiedByGoogleException();
+            }
+            User? user = await _userRepository.GetByEmail(email);
+            if (user == null)
+            {
+                string username;
+                do
+                {
+                    var parts = new[] { firstName, lastName }
+                        .Where(s => !string.IsNullOrWhiteSpace(s))
+                        .Select(s => s!.ToLower());
+
+                    username = $"{string.Join(".", parts)}{Random.Shared.Next(1000, 9999)}";
+                } while (await _userRepository.ExistsByUsernameAsync(username));
+                SignUpUsingGoogleDTO dto = new SignUpUsingGoogleDTO
+                {
+                    Email = email,
+                    FirstName = firstName ?? "",
+                    LastName = lastName ?? "",
+                    ProviderId = googleId,
+                    EmailVerified = emailVerified,
+                    Username = username
+                };
+                user = await _userRepository.SaveAsync(dto);
+            }
+            else
+            {
+                if (user.Provider != AuthProvider.Google || user.ProviderId != googleId)
+                {
+                    throw new InvalidGoogleLoginException();
+                }
+            }
+            if (user.Status == UserStatus.Suspended)
+            {
+                throw new UserSuspendedException();
+            }
+            if (user.Status == UserStatus.Restricted)
+            {
+                throw new UserRestrictedException();
+            }
+            user.LastLoginAt = DateTime.UtcNow;
+            await _userRepository.UpdateAsync(user);
+            return user;
+        }
+
+        public async Task<User> GithubLogin(string code, string platform)
+
+        {
+            string? accessToken = await _githubService.GetAccessTokenAsync(code, platform);
+            if (accessToken == null)
+            {
+                throw new InvalidGithubLoginException();
+            }
+
+            var (name, username, githubId) = await _githubService.GetUserInfoAsync(accessToken);
+
+            string? email = await _githubService.GetEmailAsync(accessToken);
+
+            User? user = await _userRepository.GetByEmail(email ?? "");
+            var parts = (name ?? "").Split(" ", StringSplitOptions.RemoveEmptyEntries);
+
+            string firstName = parts.Length > 0 ? parts[0] : "";
+            string lastName = parts.Length > 1 ? string.Join(" ", parts.Skip(1)) : "";
+            if (user == null)
+            {
+                SignUpUsingGithubDTO dto = new SignUpUsingGithubDTO
+                {
+                    Email = email ?? "",
+                    FirstName = firstName ?? "",
+                    LastName = lastName ?? "",
+                    ProviderId = githubId.ToString(),
+                    EmailVerified = true,
+                    Username = username
+                };
+                user = await _userRepository.SaveAsync(dto);
+            }
+            else
+            {
+                if (user.Provider != AuthProvider.Github || user.ProviderId != githubId.ToString())
+                {
+                    throw new InvalidGithubLoginException();
+                }
+                user.LastLoginAt = DateTime.UtcNow;
+                await _userRepository.UpdateAsync(user);
+            }
+
+            if (user.Status == UserStatus.Suspended)
+            {
+                throw new UserSuspendedException();
+            }
+            if (user.Status == UserStatus.Restricted)
+            {
+                throw new UserRestrictedException();
+            }
+
             return user;
         }
         public async Task SaveRefreshToken(Guid userId, string refreshToken, string? deviceInfo, string? ipAddress)
@@ -151,6 +282,7 @@ namespace StudyLink.Application.Services
             user.Password = BCrypt.Net.BCrypt.HashPassword(password);
             await _userRepository.UpdateAsync(user);
         }
+
     }
 
 

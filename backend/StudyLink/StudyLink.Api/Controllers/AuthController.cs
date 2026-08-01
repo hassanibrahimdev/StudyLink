@@ -10,6 +10,7 @@ using StudyLink.Domain.Entities;
 using StudyLink.Domain.Interfaces.Services;
 using System.Security.Cryptography;
 
+
 namespace StudyLink.Api.Controllers
 {
     [Route("api/[controller]")]
@@ -94,6 +95,87 @@ namespace StudyLink.Api.Controllers
             AuthResponse authResponse = new AuthResponse { User = userResponse, AccessToken = accessToken, RefreshToken = refreshToken };
             return Ok(authResponse);
         }
+
+        [HttpPost("{v}/login/google")]
+        public async Task<IActionResult> GoogleLogin([FromRoute] int v, [FromBody] GoogleLoginRequest request)
+        {
+            if (v == 1)
+            {
+                User user = await _authService.GoogleLogin(request.Code, request.idToken);
+                UserResponse userResponse = new UserResponse
+                {
+                    Id = user.Id,
+                    FirstName = user.FirstName,
+                    LastName = user.LastName,
+                    Email = user.Email,
+                    Role = user.Role,
+                    Status = user.Status,
+                    ProfileImageUrl = user.ProfileImageUrl,
+                    CreatedAt = user.CreatedAt,
+                    Username = user.Username,
+                    Bio = user.Bio,
+                    LastLoginAt = user.LastLoginAt,
+                };
+                string accessToken = _tokenService.GenerateAccessToken(user);
+                string refreshToken = _tokenService.GenerateRefreshToken();
+                string? ipAddress = _httpContextAccessor.HttpContext?
+                    .Connection
+                    .RemoteIpAddress?
+                    .ToString();
+                string? deviceInfo = _httpContextAccessor.HttpContext?
+                    .Request
+                    .Headers["User-Agent"]
+                    .ToString();
+                await _authService.SaveRefreshToken(user.Id, refreshToken, deviceInfo, ipAddress);
+                AuthResponse authResponse = new AuthResponse { User = userResponse, AccessToken = accessToken, RefreshToken = refreshToken };
+                return Ok(authResponse);
+            }
+            else
+            {
+                throw new InvalidApiVersionException();
+            }
+        }
+        [HttpPost("{v}/login/github")]
+        public async Task<IActionResult> GithubLogin([FromRoute] int v, [FromBody] GithubLoginRequest request)
+        {
+            if (v == 1)
+            {
+                Console.WriteLine(request.Platform);
+                User user = await _authService.GithubLogin(request.Code, request.Platform);
+                UserResponse userResponse = new UserResponse
+                {
+                    Id = user.Id,
+                    FirstName = user.FirstName,
+                    LastName = user.LastName,
+                    Email = user.Email,
+                    Role = user.Role,
+                    Status = user.Status,
+                    ProfileImageUrl = user.ProfileImageUrl,
+                    CreatedAt = user.CreatedAt,
+                    Username = user.Username,
+                    Bio = user.Bio,
+                    LastLoginAt = user.LastLoginAt,
+                };
+                string accessToken = _tokenService.GenerateAccessToken(user);
+                string refreshToken = _tokenService.GenerateRefreshToken();
+                string? ipAddress = _httpContextAccessor.HttpContext?
+                    .Connection
+                    .RemoteIpAddress?
+                    .ToString();
+                string? deviceInfo = _httpContextAccessor.HttpContext?
+                    .Request
+                    .Headers["User-Agent"]
+                    .ToString();
+                await _authService.SaveRefreshToken(user.Id, refreshToken, deviceInfo, ipAddress);
+                AuthResponse authResponse = new AuthResponse { User = userResponse, AccessToken = accessToken, RefreshToken = refreshToken };
+                return Ok(authResponse);
+            }
+            else
+            {
+                throw new InvalidApiVersionException();
+            }
+        }
+
 
         [HttpPost("{v}/send-verify-code")]
         public async Task<IActionResult> SendVerifyCode([FromRoute] string v, [FromBody] SendVerifyCodeRequest request)

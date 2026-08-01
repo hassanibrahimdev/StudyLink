@@ -10,8 +10,24 @@ import 'package:study_link/features/auth/presentation/screens/web/web_sign_up_pa
 import '../../../../../core/injection_container.dart';
 import '../../cubit/verify_code_cubit.dart';
 
-class SignUpPage extends StatelessWidget {
-  const SignUpPage({super.key});
+class SignUpPage extends StatefulWidget {
+  const SignUpPage({super.key, this.error});
+
+  final String? error;
+
+  @override
+  State<SignUpPage> createState() => _SignUpPageState();
+}
+
+class _SignUpPageState extends State<SignUpPage> {
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    if (widget.error != null) {
+      context.read<SignUpCubit>().setError(error: widget.error ?? "");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

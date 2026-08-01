@@ -11,6 +11,8 @@ namespace StudyLink.Domain.Interfaces.Repositories.AuthRepository
     public interface IUserRepository
     {
         public Task<User> SaveAsync(SignUpUsingPasswordDTO dto);
+        public Task<User> SaveAsync(SignUpUsingGoogleDTO dto);
+        public Task<User> SaveAsync(SignUpUsingGithubDTO dto);
         public Task<bool> ExistsByEmailAsync(string email);
         public Task<bool> ExistsByUsernameAsync(string username);
         public Task<User?> GetByUsername(string username);

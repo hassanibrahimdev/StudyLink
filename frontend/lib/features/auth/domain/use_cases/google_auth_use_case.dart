@@ -5,5 +5,7 @@ class GoogleAuthUseCase {
 
   GoogleAuthUseCase({required this.authRepository});
 
-  Future<void> call({required String idToken}) async {}
+  Future<void> call({String? code, String? idToken}) async {
+    await authRepository.googleLogin(code: code, idToken: idToken);
+  }
 }

@@ -20,9 +20,8 @@ class GoogleAuthServiceMobileImpl extends GoogleAuthService {
 
     return authentication.idToken;
   }
+}
 
-  @override
-  Future<void> signOut() {
-    return _googleSignIn.signOut();
-  }
+GoogleAuthService createGoogleAuthService() {
+  return GoogleAuthServiceMobileImpl();
 }

@@ -43,7 +43,10 @@ class MobileLoginPage extends StatelessWidget {
                           RegistrationServices(
                             googleSignIn: context
                                 .read<LoginCubit>()
-                                .googleSignIn,
+                                .googleSignInMobile,
+                            githubSignIn: context
+                                .read<LoginCubit>()
+                                .githubSignIn,
                           ),
                           const SizedBox(height: 20.0),
                         ],

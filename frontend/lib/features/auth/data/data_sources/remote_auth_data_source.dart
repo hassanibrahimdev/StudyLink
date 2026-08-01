@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:study_link/core/network/api_client.dart';
 
 class RemoteAuthDataSource {
@@ -72,6 +73,25 @@ class RemoteAuthDataSource {
         "confirmPassword": confirmPassword,
         "code": code,
       },
+    );
+  }
+
+  Future<Map<String, dynamic>> googleLogin({
+    String? code,
+    String? idToken,
+  }) async {
+    return await apiClient.post(
+      "Auth/1/login/google",
+      deduplicate: true,
+      data: {"code": code, "idToken": idToken},
+    );
+  }
+
+  Future<Map<String, dynamic>> githubLogin({required String code}) async {
+    return await apiClient.post(
+      "Auth/1/login/github",
+      deduplicate: true,
+      data: {"code": code, "platform": (kIsWeb) ? "Web" : "Mobile"},
     );
   }
 }

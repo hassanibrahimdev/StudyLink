@@ -13,6 +13,9 @@ abstract class AuthRepository {
     required String password,
   });
 
+  Future<void> googleLogin({String? code, String? idToken});
+  Future<void> githubLogin({required String code});
+
   Future<void> resendCode();
 
   Future<void> verifyCode({required String code});

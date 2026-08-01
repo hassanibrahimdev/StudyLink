@@ -47,7 +47,12 @@ class WebLoginPage extends StatelessWidget {
                       const SizedBox(height: 10.0),
                       const LoginNoAccount(),
                       RegistrationServices(
-                        googleSignIn: context.read<LoginCubit>().googleSignIn,
+                        googleSignIn: context
+                            .read<LoginCubit>()
+                            .googleSignInWeb,
+                        githubSignIn: context
+                            .read<LoginCubit>()
+                            .githubSignIn,
                       ),
                     ],
                   ),
