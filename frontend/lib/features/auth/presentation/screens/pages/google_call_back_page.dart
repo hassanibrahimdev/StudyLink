@@ -39,7 +39,7 @@ class _GoogleCallBackPageState extends State<GoogleCallBackPage> {
           context.go(RouterNames.signup);
         }
         if(state.isSuccess){
-          //TODO: nav to home page
+          context.go(RouterNames.viewClass);
         }
       },
       child: const Scaffold(body: Center(child: CircularProgressIndicator())),

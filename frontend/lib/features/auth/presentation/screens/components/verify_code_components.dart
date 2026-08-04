@@ -50,6 +50,7 @@ class _VerifyCodeFormState extends State<VerifyCodeForm> {
     await context.read<VerifyCodeCubit>().verifyCode(
       code: _verifyCodeController.text.trim(),
     );
+
   }
 
   @override

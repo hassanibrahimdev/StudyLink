@@ -2,19 +2,20 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study_link/core/app_exception.dart';
-import 'package:study_link/features/auth/data/data_sources/local_auth_data_source.dart';
 import 'package:study_link/features/auth/domain/use_cases/resend_code_use_case.dart';
 import 'package:study_link/features/auth/domain/use_cases/reset_password_use_case.dart';
 import 'package:study_link/features/auth/presentation/cubit/reset_password_state.dart';
 
+import '../../../../core/local_data_source.dart';
+
 class ResetPasswordCubit extends Cubit<ResetPasswordState> {
   ResetPasswordCubit({
     required this.resendCodeUseCase,
-    required this.localAuthDataSource,
+    required this.localDataSource,
     required this.resetPasswordUseCase,
   }) : super(ResetPasswordState());
   final ResendCodeUseCase resendCodeUseCase;
-  final LocalAuthDataSource localAuthDataSource;
+  final LocalDataSource localDataSource;
   final ResetPasswordUseCase resetPasswordUseCase;
 
   Timer? _timer;
@@ -43,9 +44,9 @@ class ResetPasswordCubit extends Cubit<ResetPasswordState> {
   Future<void> resendCode({required String email}) async {
     emit(state.copyWith(isLoading: true));
     try {
-      String? e = await localAuthDataSource.getString(key: "email");
+      String? e = await localDataSource.getString(key: "email");
       if (e == null || e != email) {
-        await localAuthDataSource.saveString(key: "email", value: email);
+        await localDataSource.saveString(key: "email", value: email);
       }
       await resendCodeUseCase();
       emit(state.copyWith(isLoading: false));

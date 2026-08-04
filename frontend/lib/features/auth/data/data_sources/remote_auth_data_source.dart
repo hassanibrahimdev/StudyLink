@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:study_link/core/network/api_client.dart';
 
@@ -17,6 +18,7 @@ class RemoteAuthDataSource {
     await apiClient.post(
       "Auth/1/sign-up/local",
       deduplicate: true,
+      options: Options(extra: {"noAuth": true}),
       data: {
         "firstName": firstName,
         "lastName": lastName,
@@ -35,6 +37,7 @@ class RemoteAuthDataSource {
     return await apiClient.post(
       "Auth/1/login/local",
       deduplicate: true,
+      options: Options(extra: {"noAuth": true}),
       data: {"emailOrUsername": emailOrUsername, "password": password},
     );
   }
@@ -43,6 +46,7 @@ class RemoteAuthDataSource {
     await apiClient.post(
       "Auth/1/send-verify-code",
       deduplicate: true,
+      options: Options(extra: {"noAuth": true}),
       data: {"email": email},
     );
   }
@@ -53,6 +57,7 @@ class RemoteAuthDataSource {
   }) async {
     return await apiClient.post(
       "Auth/1/verify-code",
+      options: Options(extra: {"noAuth": true}),
       deduplicate: true,
       data: {"email": email, "code": code},
     );
@@ -66,6 +71,7 @@ class RemoteAuthDataSource {
   }) async {
     await apiClient.patch(
       "Auth/1/reset-password",
+      options: Options(extra: {"noAuth": true}),
       deduplicate: true,
       data: {
         "email": email,
@@ -83,6 +89,7 @@ class RemoteAuthDataSource {
     return await apiClient.post(
       "Auth/1/login/google",
       deduplicate: true,
+      options: Options(extra: {"noAuth": true}),
       data: {"code": code, "idToken": idToken},
     );
   }
@@ -91,6 +98,7 @@ class RemoteAuthDataSource {
     return await apiClient.post(
       "Auth/1/login/github",
       deduplicate: true,
+      options: Options(extra: {"noAuth": true}),
       data: {"code": code, "platform": (kIsWeb) ? "Web" : "Mobile"},
     );
   }

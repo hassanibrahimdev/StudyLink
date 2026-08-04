@@ -25,3 +25,23 @@ public enum UserStatus
     Restricted = 2,
     Deactivated = 3,
 }
+
+public enum ClassMemberRole
+{
+    Owner = 0,
+    Student = 1,
+    Admin = 2,
+}
+
+public enum JoinRequestStatus
+{
+    Pending = 0,
+    Approved = 1,
+    Rejected = 2,
+}
+
+public enum ContentVisibility
+{
+    Everyone = 0,
+    AdminOnly = 1,
+}

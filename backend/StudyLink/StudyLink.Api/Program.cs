@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StudyLink.Api.Middleware;
+using StudyLink.Application.Interfaces.Repositories.ClassRepositories;
 using StudyLink.Application.Interfaces.Services;
 using StudyLink.Application.Services;
 using StudyLink.Domain.Interfaces.Repositories.AuthRepository;
@@ -26,10 +27,11 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-                "http://localhost:5000"
+                "http://localhost:5000",
+                "http://localhost:51019"
             )
-            .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowAnyHeader();
     });
 });
 
@@ -54,6 +56,7 @@ builder.Services.AddAuthentication("Bearer")
         };
     });
 
+
 builder.Services.AddHttpContextAccessor();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -64,9 +67,17 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 
 
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IClassService, ClassService>();
+
+
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IVerifyEmailRepository, VerifyEmailRepository>();
 builder.Services.AddScoped<IUserSessionRepository, UserSessionRepository>();
+builder.Services.AddScoped<IClassRepository, ClassRepository>();
+builder.Services.AddScoped<IClassMemberRepository, ClassMemberRepository>();
+builder.Services.AddScoped<IJoinRequestRepository, JoinRequestRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IContentCategoryRepository,ContentCategoryRepository>();
 
 
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
@@ -97,7 +108,7 @@ app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 
 app.UseCors("FlutterWeb");
-
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

@@ -1,5 +1,6 @@
 ﻿using StudyLink.Api.Requests.AuthRequests;
 using StudyLink.Application.Exceptions;
+using StudyLink.Application.Exceptions.ClassExceptions;
 using StudyLink.Application.Exceptions.VerifyCode;
 
 namespace StudyLink.Api.Middleware
@@ -46,11 +47,14 @@ namespace StudyLink.Api.Middleware
                 UserNotFoundException => StatusCodes.Status400BadRequest,
                 VerificationCodeExpiredException => StatusCodes.Status400BadRequest,
                 InvalidCredentialsException => StatusCodes.Status401Unauthorized,
+                InsufficientPermissionsException => StatusCodes.Status403Forbidden,
                 EmailNotVerifiedException => StatusCodes.Status403Forbidden,
                 EmailNotVerifiedByGoogleException => StatusCodes.Status403Forbidden,
                 UserRestrictedException => StatusCodes.Status403Forbidden,
                 UserSuspendedException => StatusCodes.Status403Forbidden,
+                UserAlreadyMemberException => StatusCodes.Status409Conflict,
                 DuplicateUsernameException => StatusCodes.Status409Conflict,
+                ClassNotFoundException => StatusCodes.Status404NotFound,
                 DuplicateEmailException => StatusCodes.Status409Conflict,
                 EmailAlreadyVerifiedException => StatusCodes.Status409Conflict,
                 VerificationCodeUsedException => StatusCodes.Status409Conflict,

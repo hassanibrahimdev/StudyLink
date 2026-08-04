@@ -40,7 +40,9 @@ class _GithubCallBackPageState extends State<GithubCallBackPage> {
   Widget build(BuildContext context) {
     return BlocListener<GithubCallBackCubit, GithubCallBackState>(
       listener: (BuildContext context, GithubCallBackState state) {
-        if (state.isSuccess) {}
+        if (state.isSuccess) {
+          context.go(RouterNames.viewClass);
+        }
         if (state.error.isNotEmpty) {
           context.go(RouterNames.signup, extra: state.error.toString());
         }

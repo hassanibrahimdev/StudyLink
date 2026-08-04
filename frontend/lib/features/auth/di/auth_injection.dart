@@ -1,4 +1,3 @@
-import 'package:study_link/features/auth/data/data_sources/local_auth_data_source.dart';
 import 'package:study_link/features/auth/data/data_sources/remote_auth_data_source.dart';
 import 'package:study_link/features/auth/data/repositories_impl/auth_repository_impl.dart';
 import 'package:study_link/features/auth/data/services_impl/github_auth_service_factory.dart';
@@ -26,13 +25,9 @@ Future<void> authInjection() async {
   sl.registerLazySingleton<RemoteAuthDataSource>(
     () => RemoteAuthDataSource(apiClient: sl()),
   );
-  sl.registerLazySingleton<LocalAuthDataSource>(() => LocalAuthDataSource());
 
   sl.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(
-      remoteAuthDataSource: sl(),
-      localAuthDataSource: sl(),
-    ),
+    () => AuthRepositoryImpl(remoteAuthDataSource: sl(), localDataSource: sl()),
   );
 
   final GoogleAuthService googleAuthService = createGoogleAuthService();
@@ -88,7 +83,7 @@ Future<void> authInjection() async {
   sl.registerFactory(
     () => ResetPasswordCubit(
       resendCodeUseCase: sl(),
-      localAuthDataSource: sl(),
+      localDataSource: sl(),
       resetPasswordUseCase: sl(),
     ),
   );

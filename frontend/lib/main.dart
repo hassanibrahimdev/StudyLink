@@ -21,7 +21,6 @@ class MyApp extends StatelessWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.light,
       routerConfig: appRouter,
-      showPerformanceOverlay: true,
       debugShowCheckedModeBanner: false,
     );
   }

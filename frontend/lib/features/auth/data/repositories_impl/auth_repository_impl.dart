@@ -1,14 +1,14 @@
-import 'package:study_link/features/auth/data/data_sources/local_auth_data_source.dart';
+import 'package:study_link/core/local_data_source.dart';
 import 'package:study_link/features/auth/data/data_sources/remote_auth_data_source.dart';
 import 'package:study_link/features/auth/domain/repositories/auth_repository.dart';
 
 class AuthRepositoryImpl extends AuthRepository {
   final RemoteAuthDataSource remoteAuthDataSource;
-  final LocalAuthDataSource localAuthDataSource;
+  final LocalDataSource localDataSource;
 
   AuthRepositoryImpl({
     required this.remoteAuthDataSource,
-    required this.localAuthDataSource,
+    required this.localDataSource,
   });
 
   @override
@@ -28,6 +28,7 @@ class AuthRepositoryImpl extends AuthRepository {
       password: password,
       confirmPassword: confirmPassword,
     );
+    await localDataSource.saveString(key: "email", value: email);
   }
 
   @override
@@ -40,7 +41,7 @@ class AuthRepositoryImpl extends AuthRepository {
       password: password,
     );
     if (response["email"] != null) {
-      await localAuthDataSource.saveString(
+      await localDataSource.saveString(
         key: "email",
         value: response["email"],
       );
@@ -70,7 +71,7 @@ class AuthRepositoryImpl extends AuthRepository {
 
   @override
   Future<void> resendCode() async {
-    String? email = await localAuthDataSource.getString(key: "email");
+    String? email = await localDataSource.getString(key: "email");
     if (email == null) {
       return;
     }
@@ -79,7 +80,7 @@ class AuthRepositoryImpl extends AuthRepository {
 
   @override
   Future<void> verifyCode({required String code}) async {
-    String? email = await localAuthDataSource.getString(key: "email");
+    String? email = await localDataSource.getString(key: "email");
     if (email == null) {
       return;
     }
@@ -91,55 +92,55 @@ class AuthRepositoryImpl extends AuthRepository {
   }
 
   Future<void> _storeUserCredentials(Map<String, dynamic> response) async {
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "id",
       value: response["user"]["id"],
     );
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "firstName",
       value: response["user"]["firstName"],
     );
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "lastName",
       value: response["user"]["lastName"],
     );
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "username",
       value: response["user"]["username"],
     );
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "email",
       value: response["user"]["email"],
     );
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "profileImageUrl",
       value: response["user"]["profileImageUrl"] ?? "",
     );
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "bio",
       value: response["user"]["bio"] ?? "",
     );
-    await localAuthDataSource.saveInt(
+    await localDataSource.saveInt(
       key: "role",
       value: response["user"]["role"],
     );
-    await localAuthDataSource.saveInt(
+    await localDataSource.saveInt(
       key: "status",
       value: response["user"]["status"],
     );
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "createdAt",
       value: response["user"]["createdAt"],
     );
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "lastLoginAt",
       value: response["user"]["lastLoginAt"] ?? "",
     );
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "refreshToken",
       value: response["refreshToken"] ?? "",
     );
-    await localAuthDataSource.saveString(
+    await localDataSource.saveString(
       key: "accessToken",
       value: response["accessToken"] ?? "",
     );
