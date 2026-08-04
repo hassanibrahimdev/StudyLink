@@ -16,8 +16,7 @@ namespace StudyLink.Infrastructure.Persistence.Configurations
             builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Code)
-                .IsRequired()
-                .HasMaxLength(10);
+                .IsRequired();
             builder.HasOne(x => x.User)
                 .WithOne(x => x.VerifyEmail)
                 .HasForeignKey<VerifyEmail>(x => x.UserId)

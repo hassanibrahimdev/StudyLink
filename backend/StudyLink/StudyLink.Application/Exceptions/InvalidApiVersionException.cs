@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace StudyLink.Application.Exceptions
 {
-    public class InvalidApiVersionException : Exception
+    public class InvalidApiVersionException : AppException
     {
-        public InvalidApiVersionException(string message) : base(message) { }
+        public InvalidApiVersionException() : base("INVALID_API", "Invalid api Version") { }
 
     }
 }

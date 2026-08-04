@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace StudyLink.Application.Exceptions
 {
-    public class DuplicateUsernameException : Exception
+    public class DuplicateUsernameException : AppException
     {
-        public DuplicateUsernameException(string message) : base(message) { }
+        public DuplicateUsernameException() : base("USERNAME_ALREADY_EXISTS", "Username already exists") { }
     }
 }

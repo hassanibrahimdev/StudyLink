@@ -15,6 +15,11 @@ namespace StudyLink.Infrastructure.Persistence
         public DbSet<User> Users => Set<User>();
         public DbSet<UserSession> UserSessions => Set<UserSession>();
         public DbSet<VerifyEmail> VerifyEmails => Set<VerifyEmail>();
+        public DbSet<Class> Classes => Set<Class>();
+        public DbSet<ClassMember> ClassMembers => Set<ClassMember>();
+        public DbSet<JoinRequest> JoinRequests => Set<JoinRequest>();
+        public DbSet<ContentCategory> ContentCategories => Set<ContentCategory>();
+        public DbSet<Content> Contents => Set<Content>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(

@@ -30,5 +30,13 @@ namespace StudyLink.Domain.Entities
         public DateTime? RestrictedUntil { get; set; }
         public ICollection<UserSession> UserSessions { get; set; } = new List<UserSession>();
         public VerifyEmail VerifyEmail { get; set; } = null!;
+        public ICollection<Class> OwnedClasses { get; set; } = [];
+
+        public ICollection<ClassMember> ClassMemberships { get; set; } = [];
+
+        public ICollection<JoinRequest> JoinRequests { get; set; } = [];
+
+        public ICollection<JoinRequest> ReviewedJoinRequests { get; set; } = [];
+        public ICollection<Content> UploadedContents { get; set; } = [];
     }
 }

@@ -8,5 +8,6 @@ namespace StudyLink.Domain.Interfaces.Repositories.AuthRepository
 {
     public interface IUserSessionRepository
     {
+        Task SaveAsync(Guid userId, string refreshToken, string? deviceInfo, string? ipAddress);
     }
 }

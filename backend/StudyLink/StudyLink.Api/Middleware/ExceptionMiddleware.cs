@@ -1,4 +1,7 @@
-﻿using StudyLink.Application.Exceptions;
+﻿using StudyLink.Api.Requests.AuthRequests;
+using StudyLink.Application.Exceptions;
+using StudyLink.Application.Exceptions.ClassExceptions;
+using StudyLink.Application.Exceptions.VerifyCode;
 
 namespace StudyLink.Api.Middleware
 {
@@ -36,9 +39,25 @@ namespace StudyLink.Api.Middleware
 
             var statusCode = exception switch
             {
-                DuplicateUsernameException => StatusCodes.Status409Conflict,
-                DuplicateEmailException => StatusCodes.Status409Conflict,
+
+                InvalidVerificationCodeException => StatusCodes.Status400BadRequest,
+                InvalidGoogleLoginException => StatusCodes.Status400BadRequest,
+                InvalidGithubLoginException => StatusCodes.Status400BadRequest,
                 InvalidApiVersionException => StatusCodes.Status400BadRequest,
+                UserNotFoundException => StatusCodes.Status400BadRequest,
+                VerificationCodeExpiredException => StatusCodes.Status400BadRequest,
+                InvalidCredentialsException => StatusCodes.Status401Unauthorized,
+                InsufficientPermissionsException => StatusCodes.Status403Forbidden,
+                EmailNotVerifiedException => StatusCodes.Status403Forbidden,
+                EmailNotVerifiedByGoogleException => StatusCodes.Status403Forbidden,
+                UserRestrictedException => StatusCodes.Status403Forbidden,
+                UserSuspendedException => StatusCodes.Status403Forbidden,
+                UserAlreadyMemberException => StatusCodes.Status409Conflict,
+                DuplicateUsernameException => StatusCodes.Status409Conflict,
+                ClassNotFoundException => StatusCodes.Status404NotFound,
+                DuplicateEmailException => StatusCodes.Status409Conflict,
+                EmailAlreadyVerifiedException => StatusCodes.Status409Conflict,
+                VerificationCodeUsedException => StatusCodes.Status409Conflict,
                 _ => StatusCodes.Status500InternalServerError
             };
 
@@ -46,7 +65,11 @@ namespace StudyLink.Api.Middleware
 
             var response = new
             {
+
                 StatusCode = statusCode,
+                ErrorCode = exception is AppException appEx
+                    ? appEx.ErrorCode
+                    : "INTERNAL_SERVER_ERROR",
                 Message = exception.Message
             };
 
